@@ -1,0 +1,36 @@
+== IPv4 subnetting ==
+  192.168.10.0/26  mask 255.255.255.192  hosts 62  usable 192.168.10.1 - 192.168.10.62  broadcast 192.168.10.63
+  192.168.10.64/26  mask 255.255.255.192  hosts 62  usable 192.168.10.65 - 192.168.10.126  broadcast 192.168.10.127
+  192.168.10.128/26  mask 255.255.255.192  hosts 62  usable 192.168.10.129 - 192.168.10.190  broadcast 192.168.10.191
+  192.168.10.192/26  mask 255.255.255.192  hosts 62  usable 192.168.10.193 - 192.168.10.254  broadcast 192.168.10.255
+VLSM for 100, 50, 20 and 10 hosts inside 10.0.0.0/24:
+  100 hosts -> 10.0.0.0/25 (126 usable)
+   50 hosts -> 10.0.0.128/26 (62 usable)
+   20 hosts -> 10.0.0.192/27 (30 usable)
+   10 hosts -> 10.0.0.224/28 (14 usable)
+192.168.10.77 in 192.168.10.64/26: True; supernet of 192.168.0.0/24 and 192.168.1.0/24: 192.168.0.0/23
+IPv6 2001:db8::1428:57ab expands to 2001:0db8:0000:0000:0000:0000:1428:57ab
+
+== Error detection ==
+Internet checksum of b'Hello, network!' (padded to even length) = 0x4b44; verifying message plus checksum gives 0 (0 means no error), after flipping one bit it gives 65279
+2D parity: a single flipped bit at row 1, column 2 is located by the failing parities
+
+== ARQ protocols (simulation, loss probability 0.2) ==
+Throughput in frames per round-trip, window 4 (stop-and-wait always has window 1):
+  p=0.0  stop-and-wait 1.000   go-back-N 4.000   selective repeat 4.000   (go-back-N theory 4.000)
+  p=0.1  stop-and-wait 0.900   go-back-N 3.094   selective repeat 3.180   (go-back-N theory 3.095)
+  p=0.2  stop-and-wait 0.801   go-back-N 2.364   selective repeat 2.585   (go-back-N theory 2.362)
+  p=0.3  stop-and-wait 0.700   go-back-N 1.788   selective repeat 2.126   (go-back-N theory 1.773)
+  p=0.4  stop-and-wait 0.598   go-back-N 1.309   selective repeat 1.714   (go-back-N theory 1.306)
+
+== MAC protocols: ALOHA ==
+Theory: pure ALOHA peaks at 0.184 (G = 0.5), slotted ALOHA at 0.368 (G = 1)
+Simulation of slotted ALOHA at G = 1: throughput 0.373
+
+== Routing ==
+Link state (Dijkstra) from A: {'A': 0, 'B': 7, 'C': 9, 'D': 20, 'E': 20, 'F': 11}; shortest path A to E: A->C->F->E
+Distance vector (Bellman-Ford) agrees: True
+
+== Real sockets on localhost ==
+TCP client sent 'hello over tcp', server replied b'HELLO OVER TCP'
+UDP datagram received: b'hello over udp' from port 33363 (no connection set-up)
